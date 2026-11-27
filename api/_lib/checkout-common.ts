@@ -14,6 +14,7 @@ import type {
   EstimateInput,
   CheckoutInput,
 } from "../../db/sales-validation.ts";
+import { payfastReady } from "./payfast-client.ts";
 import { payflexReady } from "./payflex-client.ts";
 import { allowAuth } from "./rate-limit.ts";
 import type { ApiRequest, ApiResponse } from "./http.ts";
@@ -75,7 +76,10 @@ export async function quoteFor(input: EstimateInput) {
   ]);
   const selection = { lines: input.lines, destination: input.destination };
   const base = calculateDelivery(selection, products, settings.sales);
-  if (base.payable && (!payflexReady() || !settings.onboardingCompleted)) {
+  if (
+    base.payable &&
+    (!(payfastReady() || payflexReady()) || !settings.onboardingCompleted)
+  ) {
     base.payable = false;
     base.message =
       "Online payment is not available yet. You can request a quote.";

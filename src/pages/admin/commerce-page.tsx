@@ -516,6 +516,31 @@ export default function CommercePage({ kind }: { kind: CommerceKind }) {
                             Refresh Payflex status
                           </button>
                         )}
+                        {r.data.paymentProvider === "payfast" && (
+                          <button
+                            type="button"
+                            className="block text-xs underline text-primary mt-1"
+                            onClick={async () => {
+                              try {
+                                await request("/api/payfast", {
+                                  method: "POST",
+                                  body: { id: r.id },
+                                  admin: true,
+                                });
+                                await query.refetch();
+                                setNotice("Payfast status refreshed");
+                              } catch (e) {
+                                setNotice(
+                                  e instanceof Error
+                                    ? e.message
+                                    : "Payment status could not be checked",
+                                );
+                              }
+                            }}
+                          >
+                            Refresh Payfast status
+                          </button>
+                        )}
                       </td>
                     </>
                   ) : kind === "inventory" ? (

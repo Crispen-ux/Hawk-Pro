@@ -4,7 +4,8 @@ import { commerce } from "../../db/schema.ts";
 import { orderItems } from "../../db/checkout-model.ts";
 import { sendEmail } from "./email.ts";
 import { secureToken } from "./checkout-common.ts";
-import { siteUrl } from "./payflex-client.ts";
+import { siteUrl as payfastSiteUrl, payfastReady } from "./payfast-client.ts";
+import { siteUrl as payflexSiteUrl, payflexReady } from "./payflex-client.ts";
 export async function notifyOrder(id: string) {
   const db = getDb();
   const [claimed] = await db
@@ -35,7 +36,12 @@ export async function notifyOrder(id: string) {
       .join("\n");
     let link = "";
     try {
-      link = siteUrl() + "/orders/" + id + "/" + secureToken(id, "guest");
+      link =
+        (payfastReady() ? payfastSiteUrl : payflexSiteUrl)() +
+        "/orders/" +
+        id +
+        "/" +
+        secureToken(id, "guest");
     } catch {
       /* Quote requests can be used before a public HTTPS origin is configured. */
     }

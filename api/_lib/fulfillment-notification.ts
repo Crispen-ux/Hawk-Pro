@@ -3,7 +3,8 @@ import { getDb } from "../../db/index.ts";
 import { commerce } from "../../db/schema.ts";
 import { sendEmail } from "./email.ts";
 import { secureToken } from "./checkout-common.ts";
-import { siteUrl } from "./payflex-client.ts";
+import { siteUrl as payfastSiteUrl, payfastReady } from "./payfast-client.ts";
+import { siteUrl as payflexSiteUrl, payflexReady } from "./payflex-client.ts";
 import { orderItems } from "../../db/checkout-model.ts";
 import { safeTrackingUrl } from "../../db/store-operations.ts";
 export async function notifyFulfillment(id: string) {
@@ -26,7 +27,12 @@ export async function notifyFulfillment(id: string) {
     rev = Number(d.fulfillmentRevision);
   let state = "sent";
   try {
-    const link = siteUrl() + "/orders/" + id + "/" + secureToken(id, "guest");
+    const link =
+      (payfastReady() ? payfastSiteUrl : payflexSiteUrl)() +
+      "/orders/" +
+      id +
+      "/" +
+      secureToken(id, "guest");
     const tracking = safeTrackingUrl(d.trackingUrl);
     const titles: Record<string, string> = {
       pending: "We received your HAWK order",

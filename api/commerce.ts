@@ -111,23 +111,29 @@ export default withErrors(async (req, res) => {
         return;
       }
       if (
-        old.data.paymentProvider === "payflex" &&
+        (old.data.paymentProvider === "payflex" ||
+          old.data.paymentProvider === "payfast") &&
         data.payment !== old.data.payment
       ) {
         sendJson(res, 400, {
           error:
-            "Payflex payments must be verified using Refresh Payflex status.",
+            old.data.paymentProvider === "payfast"
+              ? "Payfast payments must be verified using Refresh Payfast status."
+              : "Payflex payments must be verified using Refresh Payflex status.",
         });
         return;
       }
       if (
-        old.data.paymentProvider === "payflex" &&
+        (old.data.paymentProvider === "payflex" ||
+          old.data.paymentProvider === "payfast") &&
         data.status === "cancelled" &&
         old.data.status !== "cancelled"
       ) {
         sendJson(res, 400, {
           error:
-            "Refresh Payflex status for abandoned payments. Refunds are managed in Payflex; automatic refund synchronization is not included in this release.",
+            old.data.paymentProvider === "payfast"
+              ? "Refresh Payfast status for abandoned payments. Refunds are managed in Payfast; automatic refund synchronization is not included in this release."
+              : "Refresh Payflex status for abandoned payments. Refunds are managed in Payflex; automatic refund synchronization is not included in this release.",
         });
         return;
       }

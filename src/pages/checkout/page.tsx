@@ -137,7 +137,7 @@ export default function CheckoutPage() {
         const redirect = new URL(result.redirectUrl);
         if (
           redirect.protocol !== "https:" ||
-          !redirect.hostname.endsWith(".payflex.co.za")
+          !redirect.hostname.endsWith(".payfast.co.za")
         )
           throw new Error(
             "Unexpected payment address. Please contact the store.",
@@ -181,7 +181,7 @@ export default function CheckoutPage() {
           Your checkout is in progress
         </h1>
         <p className="text-muted-foreground">
-          Open your saved order to check payment status or resume Payflex. We
+          Open your saved order to check payment status or resume PayFast. We
           will check the existing payment before starting another.
         </p>
         {error && (
@@ -486,12 +486,12 @@ export default function CheckoutPage() {
                   <>
                     <p className="font-semibold flex items-center gap-2">
                       <ShieldCheck size={19} className="text-primary" />
-                      Payflex
+                      PayFast
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Continue to Payflex to complete its eligibility and
+                      Continue to PayFast to complete its eligibility and
                       payment checks securely. We only confirm payment after
-                      Payflex verifies it.
+                      PayFast verifies it.
                     </p>
                   </>
                 ) : (
@@ -535,7 +535,7 @@ export default function CheckoutPage() {
                 {busy
                   ? "Please wait…"
                   : q?.payable
-                    ? "Continue to Payflex"
+                    ? "Continue to PayFast"
                     : "Send quote request"}
                 <ArrowRight size={16} />
               </Button>
@@ -674,7 +674,7 @@ export default function CheckoutPage() {
           </dl>
           <p className="text-xs text-muted-foreground">
             {q?.payable
-              ? "You will see this total before confirming payment on Payflex."
+              ? "You will see this total before confirming payment on PayFast."
               : "A quote request is not a paid or confirmed order."}
           </p>
         </aside>

@@ -11,10 +11,16 @@ import {
   secureToken,
 } from "./_lib/checkout-common.ts";
 import {
+  createPayfastOrder,
+  PayfastRejected,
+  payfastReady,
+  siteUrl as payfastSiteUrl,
+} from "./_lib/payfast-client.ts";
+import {
   createPayflexOrder,
   PayflexRejected,
   payflexReady,
-  siteUrl,
+  siteUrl as payflexSiteUrl,
 } from "./_lib/payflex-client.ts";
 import { reserveOrder, adjustOrderStock } from "./_lib/stock-orders.ts";
 import { notifyOrder } from "./_lib/order-notification.ts";
@@ -69,7 +75,7 @@ export default withErrors(async (req, res) => {
       redirectUrl:
         existing.data.payment === "paid" || existing.data.status === "cancelled"
           ? null
-          : (existing.data.payflexUrl ?? null),
+          : (existing.data.payfastUrl ?? existing.data.payflexUrl ?? null),
       reused: true,
     });
     return;
@@ -82,7 +88,10 @@ export default withErrors(async (req, res) => {
     });
     return;
   }
-  if (input.intent === "pay" && (!quote.payable || !payflexReady())) {
+  if (
+    input.intent === "pay" &&
+    (!quote.payable || !(payfastReady() || payflexReady()))
+  ) {
     sendJson(res, 409, { error: quote.message });
     return;
   }
@@ -99,6 +108,7 @@ export default withErrors(async (req, res) => {
     .filter(Boolean)
     .join(", ");
   const isQuote = input.intent === "quote";
+  const usePayfast = payfastReady();
   const data: Record<string, unknown> = {
     checkoutHash: fingerprint,
     source: "storefront",
@@ -123,7 +133,7 @@ export default withErrors(async (req, res) => {
     fulfillmentEvents: [{ status: "pending", at: new Date().toISOString() }],
     status: "pending",
     payment: "unpaid",
-    paymentProvider: isQuote ? null : "payflex",
+    paymentProvider: isQuote ? null : usePayfast ? "payfast" : "payflex",
     paymentState: isQuote ? "quote-requested" : "starting",
     quoteRequired: isQuote,
     stockReserved: !isQuote,
@@ -154,7 +164,7 @@ export default withErrors(async (req, res) => {
           duplicate.data.payment === "paid" ||
           duplicate.data.status === "cancelled"
             ? null
-            : (duplicate.data.payflexUrl ?? null),
+            : (duplicate.data.payfastUrl ?? duplicate.data.payflexUrl ?? null),
         reused: true,
       });
       return;
@@ -178,7 +188,7 @@ export default withErrors(async (req, res) => {
     return;
   }
   try {
-    const origin = siteUrl(),
+    const origin = (usePayfast ? payfastSiteUrl : payflexSiteUrl)(),
       access = secureToken(order.id, "guest");
     const shipping = {
       addressLine1: input.customer.addressLine1,
@@ -199,7 +209,7 @@ export default withErrors(async (req, res) => {
           postcode: input.customer.billingPostcode,
         };
     const parts = name.split(/\s+/);
-    const remote = await createPayflexOrder({
+    const remote = await (usePayfast ? createPayfastOrder : createPayflexOrder)({
       amount: Number(data.totalCents) / 100,
       consumer: {
         givenNames: parts.slice(0, -1).join(" ") || parts[0],
@@ -224,7 +234,8 @@ export default withErrors(async (req, res) => {
           origin + "/checkout/return/" + order.id + "/" + access,
         statusCallbackUrl:
           origin +
-          "/api/payflex?order=" +
+          (usePayfast ? "/api/payfast" : "/api/payflex") +
+          "?order=" +
           order.id +
           "&callback=" +
           secureToken(order.id, "callback"),
@@ -233,11 +244,17 @@ export default withErrors(async (req, res) => {
       taxAmount: quote.taxIncludedCents / 100,
       shippingAmount: Number(quote.shippingCents) / 100,
     });
-    const remoteFields = {
-      payflexOrderId: remote.orderId,
-      payflexUrl: remote.redirectUrl,
-      payflexExpiry: remote.expiryDateTime ?? null,
-    };
+    const remoteFields = usePayfast
+      ? {
+          payfastOrderId: remote.orderId,
+          payfastUrl: remote.redirectUrl,
+          payfastExpiry: remote.expiryDateTime ?? null,
+        }
+      : {
+          payflexOrderId: remote.orderId,
+          payflexUrl: remote.redirectUrl,
+          payflexExpiry: remote.expiryDateTime ?? null,
+        };
     const [saved] = await db
       .update(commerce)
       .set({
@@ -260,7 +277,7 @@ export default withErrors(async (req, res) => {
       current.data.payment !== "paid" &&
       !["declined", "abandoned"].includes(String(current.data.paymentState))
     ) {
-      if (e instanceof PayflexRejected) {
+      if (e instanceof PayfastRejected || e instanceof PayflexRejected) {
         await adjustOrderStock(
           order.id,
           current.data,
@@ -285,7 +302,7 @@ export default withErrors(async (req, res) => {
     }
     sendJson(res, 502, {
       error:
-        e instanceof PayflexRejected
+        e instanceof PayfastRejected || e instanceof PayflexRejected
           ? e.message
           : "Your order is saved, but the payment session could not be confirmed. Please contact the store with reference HAWK-" +
             order.id.slice(0, 8).toUpperCase() +

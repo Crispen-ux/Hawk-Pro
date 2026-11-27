@@ -18,6 +18,7 @@ const API_ROUTES: { pattern: RegExp; file: string; params?: string[] }[] = [
   { pattern: /^\/api\/delivery$/, file: "delivery.ts" },
   { pattern: /^\/api\/checkout$/, file: "checkout.ts" },
   { pattern: /^\/api\/payflex$/, file: "payflex.ts" },
+  { pattern: /^\/api\/payfast$/, file: "payfast.ts" },
   { pattern: /^\/api\/account$/, file: "account.ts" },
   { pattern: /^\/api\/commerce$/, file: "commerce.ts" },
   { pattern: /^\/api\/upload$/, file: "upload.ts" },
@@ -58,6 +59,9 @@ const HANDLER_ENV_KEYS = [
   "PAYFLEX_CLIENT_ID",
   "PAYFLEX_CLIENT_SECRET",
   "PAYFLEX_ENVIRONMENT",
+  "PAYFAST_CLIENT_ID",
+  "PAYFAST_CLIENT_SECRET",
+  "PAYFAST_ENVIRONMENT",
   "SITE_URL",
 ] as const;
 

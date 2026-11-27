@@ -63,7 +63,8 @@ export function renderOrderDocument(
     throw new Error(
       "Confirm goods pricing and delivery charges in Orders before creating an invoice.",
     );
-  const payflex = data.paymentProvider === "payflex";
+  const payflex =
+    data.paymentProvider === "payflex" || data.paymentProvider === "payfast";
   const bank =
     !payflex && ["bank-transfer", "bank-transfer-or-cash"].includes(method);
   const cash = !payflex && ["cash", "bank-transfer-or-cash"].includes(method);
@@ -95,9 +96,13 @@ export function renderOrderDocument(
     escape(value) +
     "</strong></div>";
   const paymentHtml = payflex
-    ? "<p>Payment via Payflex. Payment status: " +
+    ? "<p>Payment via " +
+      (data.paymentProvider === "payfast" ? "PayFast" : "Payflex") +
+      ". Payment status: " +
       escape(data.payment) +
-      ". Please refer to your Payflex payment arrangement.</p>"
+      ". Please refer to your " +
+      (data.paymentProvider === "payfast" ? "PayFast" : "Payflex") +
+      " payment arrangement.</p>"
     : (bank
         ? "<h3>Bank transfer</h3>" +
           fact("Bank", payments.bankName) +
