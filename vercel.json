@@ -57,6 +57,14 @@
       "dest": "/seo/resources/subwoofer-placement-basics.html"
     },
     {
+      "src": "^/api/enquiries/([^/]+)$",
+      "dest": "/api/enquiries?id=$1"
+    },
+    {
+      "src": "^/api/products/([^/]+)$",
+      "dest": "/api/products?id=$1"
+    },
+    {
       "handle": "filesystem"
     },
     {

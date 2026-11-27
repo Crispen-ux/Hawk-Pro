@@ -14,6 +14,9 @@ describe("server-side administrator protection", () => {
     ["unpublished catalogue", products, "GET", { all: "1" }],
     ["create product", products, "POST", {}],
     ["enquiries", enquiries, "GET", {}],
+    ["enquiry status", enquiries, "PATCH", {}],
+    ["product updates", products, "PUT", {}],
+    ["product deletion", products, "DELETE", {}],
     ["settings writes", settings, "PUT", {}],
     ["image uploads", upload, "POST", {}],
   ] as const)(
