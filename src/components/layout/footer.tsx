@@ -27,8 +27,9 @@ const COLUMNS = [
     title: "HAWK",
     links: [
       { label: "About HAWK", to: "/about" },
-      { label: "Privacy policy", to: "/legal/privacy" },
       { label: "Terms and conditions", to: "/legal/terms" },
+      { label: "Privacy policy", to: "/legal/privacy" },
+      { label: "Refund and returns policy", to: "/legal/refunds" },
     ],
   },
 ];

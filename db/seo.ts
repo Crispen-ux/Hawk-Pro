@@ -35,6 +35,21 @@ export const SEO_PAGES = {
     description:
       "Practical guides to PA speakers, sound equipment rentals, speaker faults, active and passive systems, and subwoofer placement.",
   },
+  "/legal/terms": {
+    title: "Terms and Conditions | HAWK Audio",
+    description:
+      "The terms that apply when you use the HAWK website, hold a customer account or place an order for speakers, rentals or repairs.",
+  },
+  "/legal/privacy": {
+    title: "Privacy Policy | HAWK Audio",
+    description:
+      "How HAWK collects, uses, protects and retains your personal information, and the rights you have under South African privacy law.",
+  },
+  "/legal/refunds": {
+    title: "Refund & Returns Policy | HAWK Audio",
+    description:
+      "How to return an item to HAWK, when a refund or exchange applies, and how and when refunds are issued to your original payment method.",
+  },
 } as const;
 export function publicSeoPages() {
   return [

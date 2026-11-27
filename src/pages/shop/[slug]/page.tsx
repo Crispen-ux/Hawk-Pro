@@ -381,6 +381,12 @@ export default function ProductPage() {
               {settings.sales.returnsPolicy ||
                 "Please contact the store for the returns and delivery-damage process before ordering."}
             </p>
+            <Link
+              to="/legal/refunds"
+              className="mt-3 inline-block text-sm font-semibold text-primary underline underline-offset-4"
+            >
+              Read the refund and returns policy
+            </Link>
           </details>
         </section>
         <section>
